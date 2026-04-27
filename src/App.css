@@ -223,6 +223,14 @@ main {
 }
 
 @media (max-width: 880px) {
+  /* Drop backdrop-filter on mobile: it creates a CSS containing block that traps
+     the fixed-position drawer inside the small header box, hiding all but the first link. */
+  .nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--cream);
+  }
+
   .nav-inner {
     padding: 14px 20px;
   }
