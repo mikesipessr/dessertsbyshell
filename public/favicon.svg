@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#2a4ab0"/>
+      <stop offset="55%" stop-color="#112152"/>
+      <stop offset="100%" stop-color="#060d24"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f3d488"/>
+      <stop offset="60%" stop-color="#e7c270"/>
+      <stop offset="100%" stop-color="#b88a3a"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- Outer navy disc -->
+  <circle cx="32" cy="32" r="30" fill="url(#bg)"/>
+
+  <!-- Inner gold ring -->
+  <circle cx="32" cy="32" r="27.5" fill="none" stroke="url(#gold)" stroke-width="0.9" opacity="0.55"/>
+
+  <!-- Sparkle accent (top-right) -->
+  <g fill="#f3d488" opacity="0.9">
+    <circle cx="49" cy="17" r="1.4"/>
+    <circle cx="14" cy="46" r="1"/>
+    <circle cx="46" cy="48" r="0.8" opacity="0.7"/>
+  </g>
+
+  <!-- Script "S" monogram -->
+  <g filter="url(#glow)">
+    <path d="M44.5 21.5
+             c-2.6-3.4-7-5.2-12-5.2
+             c-6.8 0-11.5 3.4-11.5 8.4
+             c0 4.6 3.6 6.8 10.2 8.4
+             l3 0.7
+             c5.5 1.3 8 2.7 8 5.6
+             c0 3.3-3.6 5.4-9 5.4
+             c-4.7 0-8.6-1.7-11.5-4.8"
+          fill="none"
+          stroke="url(#gold)"
+          stroke-width="3.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+  </g>
+
+  <!-- Tiny serif flourish dot under S -->
+  <circle cx="32" cy="50.5" r="1.1" fill="url(#gold)"/>
+</svg>
