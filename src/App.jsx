@@ -219,70 +219,107 @@ function Stars({ n = 5 }) {
   )
 }
 
-// ============== Tiny hash router ==============
-function usePage() {
+// ============== Tiny path router ==============
+const pathToPage = (p) => {
+  const trimmed = (p || '/').replace(/^\/+/, '').replace(/\/+$/, '')
+  return trimmed || 'home'
+}
+const pageToPath = (p) => (p === 'home' ? '/' : `/${p}`)
+
+function usePage(initialUrl) {
   const get = () => {
-    const h = window.location.hash.replace('#/', '').replace('#', '')
-    return h || 'home'
+    if (typeof window === 'undefined') return pathToPage(initialUrl)
+    return pathToPage(window.location.pathname)
   }
   const [page, setPage] = useState(get)
   useEffect(() => {
-    const onHash = () => {
-      setPage(get())
-      window.scrollTo({ top: 0, behavior: 'instant' })
-    }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    const onPop = () => setPage(pathToPage(window.location.pathname))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
   }, [])
   const go = (p) => {
-    window.location.hash = `/${p}`
+    const path = pageToPath(p)
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path)
+      setPage(p)
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
   }
   return [page, go]
+}
+
+// onClick handler factory for real <a href> links that route client-side.
+const navHandler = (go, p) => (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return
+  e.preventDefault()
+  go(p)
 }
 
 // ============== Nav ==============
 function Nav({ page, go }) {
   const [open, setOpen] = useState(false)
+  useEffect(() => {
+    document.body.classList.toggle('nav-open', open)
+    return () => document.body.classList.remove('nav-open')
+  }, [open])
   const link = (id, label) => (
-    <button
+    <a
+      href={pageToPath(id)}
       className={`nav-link ${page === id ? 'active' : ''}`}
-      onClick={() => {
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return
+        e.preventDefault()
         go(id)
         setOpen(false)
       }}
     >
       {label}
-    </button>
+    </a>
   )
   return (
-    <header className="nav">
-      <div className="nav-inner">
-        <div className="logo" onClick={() => go('home')}>
-          <div className="logo-mark">S</div>
-          <div className="logo-text">
-            <span className="logo-script">Desserts by Shell</span>
-            <span className="logo-sub">Custom · Baked With Love</span>
-          </div>
-        </div>
-        <nav className={`nav-links ${open ? 'open' : ''}`}>
-          {link('home', 'Home')}
-          {link('portfolio', 'Portfolio')}
-          {link('contact', 'Contact')}
+    <>
+      <header className="nav">
+        <div className="nav-inner">
+          <a className="logo" href="/" onClick={navHandler(go, 'home')}>
+            <div className="logo-mark">S</div>
+            <div className="logo-text">
+              <span className="logo-script">Desserts by Shell</span>
+              <span className="logo-sub">Custom · Baked With Love</span>
+            </div>
+          </a>
+          <nav className={`nav-links ${open ? 'open' : ''}`}>
+            {link('home', 'Home')}
+            {link('portfolio', 'Portfolio')}
+            {link('contact', 'Contact')}
+            <a
+              className="btn btn-gold nav-cta"
+              href={pageToPath('contact')}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return
+                e.preventDefault()
+                go('contact')
+                setOpen(false)
+              }}
+            >
+              Order Now <span className="btn-arrow">→</span>
+            </a>
+          </nav>
           <button
-            className="btn btn-gold nav-cta"
-            onClick={() => {
-              go('contact')
-              setOpen(false)
-            }}
+            className="menu-toggle"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
           >
-            Order Now <span className="btn-arrow">→</span>
+            {open ? '✕' : '☰'}
           </button>
-        </nav>
-        <button className="menu-toggle" onClick={() => setOpen(!open)} aria-label="Menu">
-          {open ? '✕' : '☰'}
-        </button>
-      </div>
-    </header>
+        </div>
+      </header>
+      <div
+        className={`nav-backdrop ${open ? 'show' : ''}`}
+        onClick={() => setOpen(false)}
+        aria-hidden="true"
+      />
+    </>
   )
 }
 
@@ -314,8 +351,10 @@ function Home({ go }) {
             </div>
           </div>
           <div className="hero-image-wrap">
-            <img className="hero-image" src={HERO} alt="Shell baking in her kitchen" />
-            <div className="hero-image-frame" />
+            <div className="hero-image-inner">
+              <img className="hero-image" src={HERO} alt="Shell baking in her kitchen" />
+              <div className="hero-image-frame" />
+            </div>
           </div>
         </div>
         <div className="hero-scroll">Scroll</div>
@@ -971,9 +1010,9 @@ function Footer({ go }) {
           <div>
             <h4>Explore</h4>
             <ul className="footer-list">
-              <li><a onClick={() => go('home')} style={{ cursor: 'pointer' }}>Home</a></li>
-              <li><a onClick={() => go('portfolio')} style={{ cursor: 'pointer' }}>Portfolio</a></li>
-              <li><a onClick={() => go('contact')} style={{ cursor: 'pointer' }}>Contact</a></li>
+              <li><a href="/" onClick={navHandler(go, 'home')}>Home</a></li>
+              <li><a href={pageToPath('portfolio')} onClick={navHandler(go, 'portfolio')}>Portfolio</a></li>
+              <li><a href={pageToPath('contact')} onClick={navHandler(go, 'contact')}>Contact</a></li>
             </ul>
           </div>
           <div>
@@ -1013,8 +1052,8 @@ function Footer({ go }) {
 }
 
 // ============== App ==============
-export default function App() {
-  const [page, go] = usePage()
+export default function App({ url }) {
+  const [page, go] = usePage(url)
 
   let body
   if (page === 'portfolio') body = <Portfolio />
