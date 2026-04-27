@@ -1,14 +1,36 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { build } from 'vite'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const distDir = path.join(__dirname, 'dist')
 const serverDir = path.join(distDir, 'server')
 const SITE = 'https://dessertsbyshell.com'
 
+console.log('[prerender] building SSR bundle...')
+await build({
+  configFile: path.join(__dirname, 'vite.config.js'),
+  build: {
+    ssr: 'src/entry-server.jsx',
+    outDir: 'dist/server',
+    emptyOutDir: true,
+  },
+})
+
+const ssrEntry = path.join(serverDir, 'entry-server.js')
+if (!fs.existsSync(ssrEntry)) {
+  console.error(`[prerender] SSR build did not produce ${ssrEntry}. Contents of ${serverDir}:`)
+  if (fs.existsSync(serverDir)) {
+    for (const f of fs.readdirSync(serverDir)) console.error(`  - ${f}`)
+  } else {
+    console.error('  (directory does not exist)')
+  }
+  process.exit(1)
+}
+
 const template = fs.readFileSync(path.join(distDir, 'index.html'), 'utf-8')
-const { render } = await import(pathToFileURL(path.join(serverDir, 'entry-server.js')).href)
+const { render } = await import(pathToFileURL(ssrEntry).href)
 
 const routes = [
   {
@@ -83,7 +105,7 @@ for (const { url, out, title, description } of routes) {
   const outPath = path.join(distDir, out)
   fs.mkdirSync(path.dirname(outPath), { recursive: true })
   fs.writeFileSync(outPath, final)
-  console.log(`prerendered ${url} -> dist/${out}`)
+  console.log(`[prerender] ${url} -> dist/${out}`)
 }
 
 fs.rmSync(serverDir, { recursive: true, force: true })
